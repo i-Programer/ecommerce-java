@@ -3,6 +3,7 @@ package org.ecom.product.dto;
 import jakarta.validation.constraints.*;
 import org.ecom.product.model.entity.Category;
 import java.math.BigDecimal;
+import java.util.UUID;
 
 public class ProductRequestDTO {
     @NotBlank(message = "Name cannot be blank")
@@ -17,9 +18,9 @@ public class ProductRequestDTO {
     private BigDecimal price;
 
     @NotNull(message = "Category is required")
-    private CategoryDTO category;
+    private UUID categoryId;
 
-    @Pattern(regexp = "^[A-Z0-9]{4,12}$", message = "SKU must be 4-12 alphanumeric characters")
+    @Pattern(regexp = "^[A-Z0-9-]{4,15}$", message = "SKU must be 4-12 alphanumeric characters")
     private String sku;
 
     private Boolean is_active = true;
@@ -48,12 +49,12 @@ public class ProductRequestDTO {
         this.price = price;
     }
 
-    public CategoryDTO getCategory() {
-        return category;
+    public UUID getCategoryId() {
+        return categoryId;
     }
 
-    public void setCategory(CategoryDTO category) {
-        this.category = category;
+    public void setCategoryId(UUID categoryId) {
+        this.categoryId = categoryId;
     }
 
     public String getSku() {

@@ -49,14 +49,4 @@ public class ProductMapper {
 
         return categoryDTO;
     }
-
-   public static Product toEntity(ProductRequestDTO productRequestDTO) {
-       Product product = new Product();
-       product.setName(productRequestDTO.getName());
-       product.setDescription(productRequestDTO.getDescription());
-       product.setPrice(productRequestDTO.getPrice());
-       product.setSku(productRequestDTO.getSku());
-       product.setActive(productRequestDTO.getIs_active());
-       return product;
-   }
 }
