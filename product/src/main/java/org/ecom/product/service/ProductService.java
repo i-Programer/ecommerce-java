@@ -1,7 +1,9 @@
 package org.ecom.product.service;
 
+import jakarta.transaction.Transactional;
 import org.ecom.product.dto.ProductRequestDTO;
 import org.ecom.product.dto.ProductResponseDTO;
+import org.ecom.product.exception.CategoryNotFoundException;
 import org.ecom.product.exception.ProductNotFoundException;
 import org.ecom.product.mapper.ProductMapper;
 import org.ecom.product.model.entity.Category;
@@ -30,45 +32,40 @@ public class ProductService {
                .map(ProductMapper::toDTO).toList();
     }
 
+    @Transactional
     public ProductResponseDTO createProduct(ProductRequestDTO productRequestDTO) {
-        Category category = categoryRepository.findById(productRequestDTO.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found with ID: " + productRequestDTO.getCategoryId()));
+        Category category = categoryRepository.findById(productRequestDTO.categoryId())
+                .orElseThrow(() -> new CategoryNotFoundException("Category not found with ID: " + productRequestDTO.categoryId()));
 
-        // Create product entity
-        Product product = new Product();
-        product.setName(productRequestDTO.getName());
-        product.setDescription(productRequestDTO.getDescription());
-        product.setPrice(productRequestDTO.getPrice());
-        product.setSku(productRequestDTO.getSku());
-        product.setActive(productRequestDTO.getIs_active());
-        product.setCategory(category);  // ← Set the category
-
-        // Save
-        Product savedProduct = productRepository.save(product);
+        Product savedProduct = ProductMapper.toEntity(productRequestDTO, category);
 
        return ProductMapper.toDTO(savedProduct);
     }
 
+    @Transactional
     public ProductResponseDTO updateProduct(UUID id, ProductRequestDTO productRequestDTO) {
         Product existingProduct = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found with ID: " + id));
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + id));
 
-        existingProduct.setName(productRequestDTO.getName());
-        existingProduct.setDescription(productRequestDTO.getDescription());
-        existingProduct.setPrice(productRequestDTO.getPrice());
-        existingProduct.setSku(productRequestDTO.getSku());
-        existingProduct.setActive(productRequestDTO.getIs_active());
-
-        if (productRequestDTO.getCategoryId() != null) {
-            Category category = categoryRepository.findById(productRequestDTO.getCategoryId())
-                    .orElseThrow(() -> new RuntimeException("Category not found with ID: " + productRequestDTO.getCategoryId()));
+        Category category = null;
+        if (productRequestDTO.categoryId() != null) {
+            category = categoryRepository.findById(productRequestDTO.categoryId())
+                    .orElseThrow(() -> new CategoryNotFoundException("Category not found with ID: " + productRequestDTO.categoryId()));
         }
-        Product updatedProduct = productRepository.save(existingProduct);
 
-        return ProductMapper.toDTO(updatedProduct);
+        ProductMapper.updateEntityFromDTO(existingProduct, productRequestDTO, category);
+
+        return ProductMapper.toDTO(existingProduct);
     }
 
     public void deleteProduct(UUID id) {
         productRepository.deleteById(id);
+    }
+
+    public ProductResponseDTO getProductById(UUID id) {
+        Product productById = productRepository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + id));
+
+        return ProductMapper.toDTO(productById);
     }
 }

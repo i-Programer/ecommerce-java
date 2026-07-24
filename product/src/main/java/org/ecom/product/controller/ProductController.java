@@ -28,6 +28,13 @@ public class ProductController {
         return ResponseEntity.ok(products);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ProductResponseDTO> getProductById(@PathVariable UUID id) {
+        ProductResponseDTO product = productService.getProductById(id);
+
+        return ResponseEntity.ok(product);
+    }
+
     @PostMapping
     public  ResponseEntity<ProductResponseDTO> createProduct(@Validated({Default.class}) @RequestBody ProductRequestDTO productRequestDTO) {
         ProductResponseDTO productResponseDTO = productService.createProduct(productRequestDTO);

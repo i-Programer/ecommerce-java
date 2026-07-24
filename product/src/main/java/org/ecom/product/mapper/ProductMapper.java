@@ -13,40 +13,54 @@ import java.util.stream.Collectors;
 
 @Component
 public class ProductMapper {
-   public static ProductResponseDTO toDTO(Product product) {
-       ProductResponseDTO productResponseDTO = new ProductResponseDTO();
-       productResponseDTO.setId(product.getId());
-       productResponseDTO.setName(product.getName());
-       productResponseDTO.setDescription(product.getDescription());
-       productResponseDTO.setPrice(product.getPrice());
-       productResponseDTO.setSku(product.getSku());
-       productResponseDTO.setIs_active(product.getActive());
+    public static ProductResponseDTO toDTO(Product product) {
+        return new ProductResponseDTO(
+                product.getId(),
+                product.getName(),
+                product.getDescription(),
+                product.getPrice(),
+                product.getSku(),
+                product.getActive(),
+                product.getCategory() != null ? toCategoryDTO(product.getCategory()) : null
 
-       if (product.getCategory() != null) {
-           productResponseDTO.setCategory(toCategoryDTO(product.getCategory()));
-       }
-       return productResponseDTO;
-   }
+        );
+    }
 
     public static CategoryDTO toCategoryDTO(Category category) {
-        CategoryDTO categoryDTO = new CategoryDTO();
-        categoryDTO.setId(category.getId());
-        categoryDTO.setName(category.getName());
+      if (category == null) {
+          return null;
+      }
 
-        // Check if subCategories is initialized
-        if (category.getSubCategories() != null) {
-            // If not empty, map them
-            if (!category.getSubCategories().isEmpty()) {
-                List<CategoryDTO> subCategories = category.getSubCategories().stream()
-                        .map(ProductMapper::toCategoryDTO)
-                        .collect(Collectors.toList());
-                categoryDTO.setSubcategories(subCategories);
-            } else {
-                // Empty list, not null
-                categoryDTO.setSubcategories(new ArrayList<>());
-            }
+      String parentName = (category.getParent() != null ? category.getParent().getName() : "");
+
+      return new CategoryDTO(
+              category.getId(),
+              category.getName(),
+              parentName
+      );
+    }
+
+    public static Product toEntity(ProductRequestDTO productRequestDTO, Category category) {
+        Product product = new Product();
+        product.setName(productRequestDTO.name());
+        product.setDescription(productRequestDTO.description());
+        product.setPrice(productRequestDTO.price());
+        product.setSku(productRequestDTO.sku());
+        product.setActive(productRequestDTO.isActive());
+        product.setCategory(category);
+
+        return product;
+    }
+
+    public static void updateEntityFromDTO( Product entity, ProductRequestDTO productRequestDTO, Category category) {
+        entity.setName(productRequestDTO.name());
+        entity.setDescription(productRequestDTO.description());
+        entity.setPrice(productRequestDTO.price());
+        entity.setSku(productRequestDTO.sku());
+        entity.setActive(productRequestDTO.isActive());
+
+        if ( category != null ) {
+            entity.setCategory(category);
         }
-
-        return categoryDTO;
     }
 }

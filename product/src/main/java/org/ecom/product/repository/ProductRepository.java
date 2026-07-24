@@ -13,6 +13,4 @@ import java.util.UUID;
 
 @Repository
 public interface ProductRepository extends JpaRepository<Product, UUID> {
-    @EntityGraph(attributePaths = {"category", "category.subCategories"})
-    List<Product> findAll();
 }
