@@ -1,5 +1,7 @@
 package org.ecom.product.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.groups.Default;
 import org.ecom.product.dto.ProductRequestDTO;
 import org.ecom.product.dto.ProductResponseDTO;
@@ -14,6 +16,7 @@ import java.util.UUID;
 
 @Controller
 @RequestMapping("/products")
+@Tag(name = "Product", description = "API for managing Product")
 public class ProductController {
     private final ProductService productService;
 
@@ -22,6 +25,7 @@ public class ProductController {
     }
 
     @GetMapping
+    @Operation(summary = "Get Products")
     public ResponseEntity<List<ProductResponseDTO>> getAllProducts() {
         List<ProductResponseDTO> products = productService.getProduct();
 
@@ -29,6 +33,7 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Get Product by Id")
     public ResponseEntity<ProductResponseDTO> getProductById(@PathVariable UUID id) {
         ProductResponseDTO product = productService.getProductById(id);
 
@@ -36,6 +41,7 @@ public class ProductController {
     }
 
     @PostMapping
+    @Operation(summary = "Create Product")
     public  ResponseEntity<ProductResponseDTO> createProduct(@Validated({Default.class}) @RequestBody ProductRequestDTO productRequestDTO) {
         ProductResponseDTO productResponseDTO = productService.createProduct(productRequestDTO);
 
@@ -43,6 +49,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update Product")
     public ResponseEntity<ProductResponseDTO> updateProduct(@PathVariable UUID id, @Validated({Default.class}) @RequestBody ProductRequestDTO productRequestDTO) {
         ProductResponseDTO productResponseDTO = productService.updateProduct(id, productRequestDTO);
 
@@ -50,6 +57,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete Product")
     public ResponseEntity<Void> deleteProduct(@PathVariable UUID id) {
         productService.deleteProduct(id);
         return ResponseEntity.noContent().build();

@@ -19,17 +19,19 @@ import java.util.UUID;
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
 
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository, ProductMapper productMapper) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.productMapper = productMapper;
     }
 
     public List<ProductResponseDTO> getProduct() {
        List<Product> products = productRepository.findAll();
 
        return products.stream()
-               .map(ProductMapper::toDTO).toList();
+               .map(productMapper::toDTO).toList();
     }
 
     @Transactional
@@ -37,9 +39,9 @@ public class ProductService {
         Category category = categoryRepository.findById(productRequestDTO.categoryId())
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found with ID: " + productRequestDTO.categoryId()));
 
-        Product savedProduct = ProductMapper.toEntity(productRequestDTO, category);
+        Product savedProduct = productMapper.toEntity(productRequestDTO, category);
 
-       return ProductMapper.toDTO(savedProduct);
+       return productMapper.toDTO(savedProduct);
     }
 
     @Transactional
@@ -53,9 +55,9 @@ public class ProductService {
                     .orElseThrow(() -> new CategoryNotFoundException("Category not found with ID: " + productRequestDTO.categoryId()));
         }
 
-        ProductMapper.updateEntityFromDTO(existingProduct, productRequestDTO, category);
+        productMapper.updateEntityFromDTO(existingProduct, productRequestDTO, category);
 
-        return ProductMapper.toDTO(existingProduct);
+        return productMapper.toDTO(existingProduct);
     }
 
     public void deleteProduct(UUID id) {
@@ -66,6 +68,6 @@ public class ProductService {
         Product productById = productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found with ID: " + id));
 
-        return ProductMapper.toDTO(productById);
+        return productMapper.toDTO(productById);
     }
 }
