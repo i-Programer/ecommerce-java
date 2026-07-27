@@ -14,23 +14,25 @@ import java.util.UUID;
 @Service
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private final CategoryMapper categoryMapper;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository, CategoryMapper categoryMapper) {
         this.categoryRepository = categoryRepository;
+        this.categoryMapper = categoryMapper;
     }
 
     public List<CategoryResponseDTO> getCategory() {
        List<Category> categories = categoryRepository.findAll();
 
        return categories.stream()
-               .map(CategoryMapper::toDTO).toList();
+               .map(categoryMapper::toDTO).toList();
     }
 
     public CategoryResponseDTO getCategoryById(UUID id) {
         Category categories = categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found with ID: " + id));
 
-        return CategoryMapper.toDTO(categories);
+        return categoryMapper.toDTO(categories);
     }
 
 //    public CategoryResponseDTO createCategory(CategoryRequestDTO categoryRequestDTO) {

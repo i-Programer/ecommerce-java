@@ -1,5 +1,7 @@
 package org.ecom.product.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.groups.Default;
 import org.ecom.product.dto.CategoryRequestDTO;
 import org.ecom.product.dto.CategoryResponseDTO;
@@ -15,6 +17,7 @@ import java.util.UUID;
 
 @Controller
 @RequestMapping("/categories")
+@Tag(name = "Category", description = "API for managing Category")
 public class CategoryController {
     private final CategoryService categoryService;
 
@@ -24,6 +27,7 @@ public class CategoryController {
     }
 
     @GetMapping
+    @Operation(summary = "Get Patients")
     public ResponseEntity<List<CategoryResponseDTO>> getAllCategories() {
         List<CategoryResponseDTO> categories = categoryService.getCategory();
 
@@ -31,6 +35,7 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Create a new Patient")
     public ResponseEntity<CategoryResponseDTO> getCategoryById(@PathVariable UUID id) {
         CategoryResponseDTO category = categoryService.getCategoryById(id);
 
