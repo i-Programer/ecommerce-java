@@ -79,14 +79,45 @@ public class ProductMapper {
         return productImages.stream().map(this::toProductImageDTO).collect(Collectors.toList());
     }
 
+    public ProductImages toProductImageEntity(ProductImageDTO dto, Product product){
+        if (dto == null) {
+            return null;
+        }
+
+        ProductImages image = new ProductImages();
+        if(dto.id() != null){
+            image.setId(dto.id());
+        }
+
+        image.setImageUrl(dto.url());
+        image.setPrimary(dto.isPrimary());
+        image.setProduct(product);
+
+        return image;
+    }
+
+    public List<ProductImages> toProductImagesEntityList(List<ProductImageDTO> dtoList, Product product){
+        if (dtoList == null || dtoList.isEmpty()) {
+            return new ArrayList<>();
+        }
+
+        return dtoList.stream().map(dto -> toProductImageEntity(dto, product)).collect(Collectors.toList());
+    }
+
     public Product toEntity(ProductRequestDTO productRequestDTO, Category category) {
         Product product = new Product();
         product.setName(productRequestDTO.name());
         product.setDescription(productRequestDTO.description());
         product.setPrice(productRequestDTO.price());
         product.setSku(productRequestDTO.sku());
+        product.setStockQuantity(productRequestDTO.stockQuantity());
+        product.setAttributes(JsonUtils.toJsonString(objectMapper, productRequestDTO.attributes()));
         product.setActive(productRequestDTO.isActive());
         product.setCategory(category);
+
+        if (productRequestDTO.images() != null) {
+           product.setImages(toProductImagesEntityList(productRequestDTO.images(), product));
+        }
 
         return product;
     }
@@ -96,10 +127,18 @@ public class ProductMapper {
         entity.setDescription(productRequestDTO.description());
         entity.setPrice(productRequestDTO.price());
         entity.setSku(productRequestDTO.sku());
+        entity.setStockQuantity(productRequestDTO.stockQuantity());
+        entity.setAttributes(JsonUtils.toJsonString(objectMapper, productRequestDTO.attributes()));
         entity.setActive(productRequestDTO.isActive());
 
         if ( category != null ) {
             entity.setCategory(category);
+        }
+
+        if (productRequestDTO.images() != null) {
+            entity.getImages().clear();
+            List<ProductImages> newImages = toProductImagesEntityList(productRequestDTO.images(), entity);
+            entity.getImages().addAll(newImages);
         }
     }
 }

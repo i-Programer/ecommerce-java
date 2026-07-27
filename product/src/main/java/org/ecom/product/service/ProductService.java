@@ -39,7 +39,9 @@ public class ProductService {
         Category category = categoryRepository.findById(productRequestDTO.categoryId())
                 .orElseThrow(() -> new CategoryNotFoundException("Category not found with ID: " + productRequestDTO.categoryId()));
 
-        Product savedProduct = productMapper.toEntity(productRequestDTO, category);
+        Product product = productMapper.toEntity(productRequestDTO, category);
+
+        Product savedProduct = productRepository.save(product);
 
        return productMapper.toDTO(savedProduct);
     }

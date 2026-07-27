@@ -2,20 +2,25 @@ FROM maven:3.9.16-eclipse-temurin-25 AS builder
 
 WORKDIR /app
 
-COPY pom.xml .
+# Copy files relative to project root
+COPY common/pom.xml ./common/
+COPY common/src ./common/src
 
-RUN mvn dependency:go-offline -B
+COPY product/pom.xml ./product/
+COPY product/src ./product/src
 
-COPY src ./src
+# Build & install common
+RUN mvn clean install -f common/pom.xml -DskipTests
 
-# Skip tests during build - they'll run elsewhere
-RUN mvn clean package -DskipTests
+# Build product
+RUN mvn clean package -f product/pom.xml -DskipTests
 
+# --- Runner Stage ---
 FROM eclipse-temurin:25-jdk AS runner
 
 WORKDIR /app
 
-COPY --from=builder ./app/target/product-0.0.1-SNAPSHOT.jar ./app.jar
+COPY --from=builder /app/product/target/product-0.0.1-SNAPSHOT.jar ./app.jar
 
 EXPOSE 4007
 

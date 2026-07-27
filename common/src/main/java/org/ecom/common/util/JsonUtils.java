@@ -24,4 +24,17 @@ public final class JsonUtils {
             return Collections.emptyMap();
         }
     }
+
+    public static String toJsonString(ObjectMapper objectMapper, Map<String, Object> attributes) {
+        if (attributes == null || attributes.isEmpty()) {
+            return null; // Or "{}" depending on your database column preference
+        }
+
+        try {
+            return objectMapper.writeValueAsString(attributes);
+        } catch (JsonProcessingException e) {
+            // Log error/warning here
+            return null;
+        }
+    }
 }
