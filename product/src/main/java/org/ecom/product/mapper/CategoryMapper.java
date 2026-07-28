@@ -7,12 +7,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class CategoryMapper {
     public CategoryResponseDTO toDTO(Category category) {
-        return new CategoryResponseDTO(category.getName(), category.getId());
+        return new CategoryResponseDTO(category.getId(),category.getName());
     }
 
-    public Category toEntity(CategoryResponseDTO categoryResponseDTO) {
-        Category category = new Category();
-        category.setName(categoryResponseDTO.name());
-        return category;
-    }
+//    public Category toEntity(CategoryResponseDTO categoryResponseDTO) {
+//        Category category = new Category();
+//        category.setName(categoryResponseDTO.name());
+//        return category;
+//    }
 }

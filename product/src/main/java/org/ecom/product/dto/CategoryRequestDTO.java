@@ -7,6 +7,7 @@ import java.util.UUID;
 public record CategoryRequestDTO (
     @NotBlank(message = "Category name cannot be blank")
     String name,
+
     UUID parentId
 )
 {}
