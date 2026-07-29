@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>org.ecom</groupId>
+    <artifactId>ecom-parent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+
+    <!-- 1. Crucial: Packaging MUST be "pom" -->
+    <packaging>pom</packaging>
+
+    <name>ecom-parent</name>
+    <description>Root Parent POM for E-Commerce Microservices</description>
+
+    <!-- Inherit base Spring Boot configurations centrally -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>4.1.0</version>
+        <relativePath/>
+    </parent>
+
+
+
+    <!-- 2. List all child modules here -->
+    <modules>
+        <module>common</module>
+        <module>inventory</module>
+        <module>notification</module>
+        <module>order</module>
+        <module>payment</module>
+        <module>product</module>
+        <module>user</module>
+    </modules>
+
+    <properties>
+        <java.version>25</java.version>
+
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <!-- Centralized version control for all services -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Managed versions go here -->
+        </dependencies>
+    </dependencyManagement>
+</project>
